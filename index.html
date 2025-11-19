@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Neon GK Quiz Pulse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-inner">
+      <img src="image001.png" class="splash-logo" alt="Logo" />
+      <h1 class="splash-title">GK Quiz Pulse</h1>
+    </div>
+  </div>
+
+  <!-- Animated background layers -->
+  <div class="bg-gradient"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-noise"></div>
+  <button class="theme-toggle-btn" id="theme-toggle-btn">⚙️</button>
+  <div class="theme-panel hidden" id="theme-panel">
+    <p class="theme-title">Theme</p>
+    <button class="theme-option" data-theme="neon">Neon Glow</button>
+    <button class="theme-option" data-theme="minimal">Minimal</button>
+    <button class="theme-option" data-theme="gaming">Gaming</button>
+    <div class="theme-divider"></div>
+    <p class="theme-title small">Quick Actions</p>
+    <button class="theme-option secondary" id="theme-leaderboard-btn">View Leaderboard 🏆</button>
+  </div>
+
+  <!-- START SCREEN -->
+  <section class="screen start-screen fade-in" id="start-screen">
+    <div class="start-card float">
+      <p class="pill">🔥 Interactive • Live Score</p>
+      <h1 class="game-title">GK Quiz <span>Pulse</span></h1>
+      <p class="tagline">Play solo or with a friend, choose category, difficulty and number of questions.</p>
+
+      <div class="start-grid">
+        <!-- Mode -->
+        <div class="start-field">
+          <label class="field-label">Mode</label>
+          <div class="pill-toggle">
+            <button type="button" class="pill-option active" data-mode="single" id="mode-single">
+              Single Player
+            </button>
+            <button type="button" class="pill-option" data-mode="multi" id="mode-multi">
+              Multiplayer
+            </button>
+          </div>
+        </div>
+
+        <!-- Player 1 Name (only in multiplayer) -->
+        <div class="start-field" id="p1-field">
+          <label class="field-label" for="p1-name-input">Player 1 Name</label>
+          <input
+            id="p1-name-input"
+            type="text"
+            class="field-input"
+            placeholder="e.g. Player 1"
+          />
+        </div>
+
+        <!-- Player 2 Name (only in multiplayer) -->
+        <div class="start-field" id="p2-field">
+          <label class="field-label" for="p2-name-input">Player 2 Name</label>
+          <input
+            id="p2-name-input"
+            type="text"
+            class="field-input"
+            placeholder="e.g. Player 2"
+          />
+        </div>
+
+        <!-- Category -->
+        <div class="start-field">
+          <label class="field-label" for="category-select">Category</label>
+          <select id="category-select" class="field-select">
+            <option value="any">All Categories</option>
+            <option value="general">General Knowledge</option>
+            <option value="science">Science</option>
+            <option value="world">World & Geography</option>
+          </select>
+        </div>
+
+        <!-- Difficulty -->
+        <div class="start-field">
+          <label class="field-label" for="difficulty-select">Difficulty</label>
+          <select id="difficulty-select" class="field-select">
+            <option value="any">Any</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <!-- Question Count -->
+        <div class="start-field">
+          <label class="field-label" for="question-count-input">
+            Number of Questions <span class="hint">(1–100)</span>
+          </label>
+          <input
+            id="question-count-input"
+            type="number"
+            min="1"
+            max="100"
+            value="10"
+            class="field-input"
+          />
+        </div>
+      </div>
+
+      <button class="btn primary big start-btn glow" id="start-btn">
+        Start Quiz →
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN QUIZ (FULL SCREEN) -->
+  <div class="quiz-app hidden" id="quiz-app">
+    <header class="quiz-header slide-down">
+      <div class="brand">
+        <span class="brand-logo glow-soft"><img src="image001.png" class="logo-circle" /></span>
+        <div>
+          <span class="brand-name">GK Quiz Pulse</span>
+          <span class="brand-sub">Live quiz experience</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="player-board">
+
+          <div class="player-pill active" id="p1-pill">
+            <span class="player-dot"></span>
+            <span class="player-name" id="p1-name">You</span>
+            <span class="player-score" id="p1-score">0</span>
+          </div>
+          <div class="player-pill hidden" id="p2-pill">
+            <span class="player-dot"></span>
+            <span class="player-name" id="p2-name">Player 2</span>
+            <span class="player-score" id="p2-score">0</span>
+          </div>
+        </div>
+        <div class="session-actions">
+          <button class="icon-btn" id="pause-btn" title="Pause">⏸</button>
+          <button class="icon-btn" id="home-btn" title="Home">🏠</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="quiz-main" id="quiz-main">
+      <!-- Top strip -->
+      <div class="top-strip">
+        <div class="top-row">
+          <div class="chip chip-gk" id="chip-category">General Knowledge</div>
+          <div class="chip chip-qno" id="question-count">Q 1 / 10</div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Turn indicator -->
+      <div class="turn-indicator" id="turn-indicator">
+        Turn: Player 1
+      </div>
+
+      <!-- Middle: Question -->
+      <section class="card question-card pop" id="question-card">
+        <h2 class="question-text" id="question-text">Loading...</h2>
+      </section>
+
+      <!-- Bottom: Answers + Controls -->
+      <div class="bottom-area">
+        <div class="answers-grid" id="answers"></div>
+
+        <div class="controls">
+          <button class="btn secondary" id="skip-btn">Skip</button>
+          <button class="btn primary" id="next-btn" disabled>Next Question →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div class="pause-card">
+      <h2>Paused</h2>
+      <button class="btn primary" id="resume-btn">Resume</button>
+      <button class="btn secondary" id="newgame-btn">Start New Game</button>
+      <button class="btn ghost" id="exit-btn">Exit to Home</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN (FULL SCREEN) -->
+  <section class="screen end-screen hidden fade-in" id="end-screen">
+    <div class="end-card float">
+      <h1 class="end-title">Quiz Completed 🎉</h1>
+      <p class="end-score" id="end-score-text"></p>
+
+      <div class="end-stats">
+        <div class="stat">
+          <span class="stat-label">Total Questions</span>
+          <span class="stat-value" id="stat-total"></span>
+        </div>
+
+        <div class="stat" id="stat-p1">
+          <span class="stat-label" id="stat-p1-label">Player 1</span>
+          <span class="stat-value" id="stat-p1-score"></span>
+        </div>
+
+        <div class="stat" id="stat-p2">
+          <span class="stat-label" id="stat-p2-label">Player 2</span>
+          <span class="stat-value" id="stat-p2-score"></span>
+        </div>
+
+        <div class="stat" id="stat-accuracy">
+          <span class="stat-label">Accuracy</span>
+          <span class="stat-value" id="stat-percent"></span>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button class="btn ghost" id="back-home-btn">Back to Home</button>
+        <button class="btn secondary" id="view-leaderboard-btn">View Leaderboard 🏆</button>
+        <button class="btn primary glow" id="restart-btn">Play Again ↻</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- LEADERBOARD OVERLAY -->
+  <div id="leaderboard-overlay" class="leaderboard-overlay hidden">
+    <div class="leaderboard-card">
+      <div class="leaderboard-header">
+        <h2>Leaderboard</h2>
+        <button class="btn ghost small" id="close-leaderboard-btn">Close</button>
+      </div>
+      <div id="leaderboard-list" class="leaderboard-list"></div>
+      <button class="btn secondary" id="clear-leaderboard-btn">Clear Leaderboard</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
